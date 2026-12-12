@@ -1,4 +1,22 @@
+# Python virtual environments
 venv/
+.venv/
+
+# Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Generated reports
+reports/*.txt
 security_report.txt
+
+# Temporary test files
+test_security.log
+
+# Environment variables and secrets
+.env
+
+# Operating system files
+.DS_Store
+Thumbs.db

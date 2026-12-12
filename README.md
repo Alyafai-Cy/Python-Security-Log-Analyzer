@@ -1,79 +1,151 @@
+# Python Security Log Analyzer
 
-# 🛡️ Python Security Log Analyzer
+A modular Python-based Blue Team security tool that analyzes authentication logs and detects suspicious login activity using time-based brute-force detection.
 
-A beginner-friendly cybersecurity project built with Python to analyze login logs and identify suspicious authentication activity.
+## Project Overview
 
-## 📌 Project Overview
+Python Security Log Analyzer is a cybersecurity project designed to help understand security monitoring, log analysis, and basic Security Operations Center (SOC) detection techniques.
 
-This tool analyzes login activity records and detects IP addresses with repeated failed login attempts.
+The application processes authentication logs, validates events, identifies repeated failed login attempts, and generates a structured security report.
 
-It is designed as a learning project to understand basic Blue Team and Security Operations Center (SOC) concepts.
+## Features
 
-## 🚀 Features
-
-- Read security log files.
+- Parse and validate authentication log entries.
+- Support IPv4 and IPv6 address validation.
 - Identify successful and failed login attempts.
-- Count failed attempts for each IP address.
-- Detect suspicious activity using a configurable threshold.
-- Generate a security analysis report.
+- Detect potential brute-force activity using a sliding time window.
+- Analyze failed login attempts independently for each IP address.
+- Identify and count invalid log entries.
+- Generate a structured security analysis report.
+- Modular architecture for easier maintenance and future expansion.
+- Automated unit tests for core components.
 
-## 🛠️ Technologies
+## Detection Logic
 
-- Python 3.13
-- Git
-- GitHub
+The analyzer uses a sliding time-window algorithm to identify repeated failed login attempts.
 
-## 📂 Project Structure
+Default configuration:
+
+| Setting | Default Value |
+|---|---:|
+| Failed login threshold | 3 attempts |
+| Detection window | 60 seconds |
+
+An IP address triggers a brute-force alert when its failed login attempts reach or exceed the configured threshold within the detection window.
+
+These alerts indicate suspicious activity and require further investigation. They do not independently prove that an attack was successful.
+
+## Project Structure
 
 ```text
 Python-Security-Log-Analyzer/
+│
+├── archive/
+└── version_2/
+    ├── main.py
+    └── test_analyzer.py
+│
+├── data/
+│   └── security.log
+│
+├── reports/
+│   └── security_report.txt
+│
+├── security_analyzer/
+│   ├── __init__.py
+│   ├── validators.py
+│   ├── parser.py
+│   ├── detectors.py
+│   └── reporter.py
+│
+├── tests/
+│   ├── test_parser.py
+│   ├── test_detectors.py
+│   └── test_reporter.py
+│
 ├── main.py
-├── security.log
-├── security_report.txt
+├── main_v2_backup.py
 ├── README.md
 └── .gitignore
 ```
 
-## ⚙️ Installation
+Generated reports and temporary Python files are excluded from version control.
 
-Clone the repository:
+## Technologies
+
+- Python 3.13
+- Git
+- GitHub
+- Python unittest framework
+
+## Installation
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Alyafai-C/Python-Security-Log-Analyzer.git
 ```
 
-Navigate to the project directory:
+### 2. Navigate to the project directory
 
 ```bash
 cd Python-Security-Log-Analyzer
 ```
 
-Run the analyzer:
+### 3. Run the analyzer
 
 ```bash
 python main.py
 ```
 
-## 🔍 Detection Logic
+The application reads the sample log file from `data/security.log` and generates its report in `reports/security_report.txt`.
 
-The default threshold is 3 failed login attempts.
+## Running Tests
 
-IP addresses reaching or exceeding this threshold are flagged for further investigation.
+Run the automated test suite:
 
-## ⚠️ Disclaimer
+```bash
+python -m unittest discover -s tests -v
+```
 
-This project uses sample log data for educational purposes only.
+The tests cover log parsing, input validation, brute-force detection, and report generation.
 
-A high number of failed login attempts does not necessarily indicate a successful attack.
+## Sample Log Format
 
-## 👨‍💻 Author
+Each log entry follows this format:
 
-Hamzah Alyafai
+```text
+YYYY-MM-DD HH:MM:SS,IP_ADDRESS,STATUS
+```
+
+Example:
+
+```text
+2026-12-11 10:00:01,192.168.1.10,FAILED
+2026-12-11 10:00:05,192.168.1.10,FAILED
+2026-12-11 10:00:09,192.168.1.10,FAILED
+2026-12-11 10:01:15,192.168.1.20,SUCCESS
+```
+
+Supported authentication statuses:
+
+- `FAILED`
+- `SUCCESS`
+
+## Disclaimer
+
+This project uses sample authentication logs for educational and research purposes.
+
+A high number of failed login attempts may indicate suspicious behavior, but it does not necessarily confirm a successful attack.
+
+## Author
+
+**Hamzah Alyafai**
 
 Cybersecurity Student | Qatar
 
-GitHub: https://github.com/Alyafai-C
+GitHub: [Alyafai-C](https://github.com/Alyafai-C)
 
 ---
 
-Learning cybersecurity one project at a time.
+*Learning cybersecurity one project at a time.*
