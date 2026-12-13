@@ -20,3 +20,6 @@ test_security.log
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local backup files
+data/security_v3_backup.log
