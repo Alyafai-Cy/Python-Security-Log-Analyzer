@@ -1,18 +1,27 @@
 
+
 from pathlib import Path
 
 from security_analyzer.parser import parse_log_file
-from security_analyzer.detectors import detect_brute_force
+from security_analyzer.detectors import (
+    detect_brute_force,
+    detect_password_spraying
+)
 from security_analyzer.reporter import generate_report
 
 
 BASE_DIR = Path(__file__).resolve().parent
 
-LOG_FILE = BASE_DIR / "data" / "security.log"
+LOG_FILE = BASE_DIR / "data" / "security_v4.log"
 REPORT_FILE = BASE_DIR / "reports" / "security_report.txt"
 
-THRESHOLD = 3
-WINDOW_SECONDS = 60
+# Brute Force configuration
+BRUTE_FORCE_THRESHOLD = 3
+BRUTE_FORCE_WINDOW_SECONDS = 60
+
+# Password Spraying configuration
+PASSWORD_SPRAY_THRESHOLD = 5
+PASSWORD_SPRAY_WINDOW_SECONDS = 300
 
 
 def main():
@@ -31,11 +40,22 @@ def main():
         print("[ERROR] Permission denied while reading the log file.")
         raise SystemExit(1)
 
-    alerts = detect_brute_force(
+    # Detect Brute Force attacks
+    brute_force_alerts = detect_brute_force(
         events,
-        threshold=THRESHOLD,
-        window_seconds=WINDOW_SECONDS
+        threshold=BRUTE_FORCE_THRESHOLD,
+        window_seconds=BRUTE_FORCE_WINDOW_SECONDS
     )
+
+    # Detect Password Spraying attacks
+    password_spraying_alerts = detect_password_spraying(
+        events,
+        threshold=PASSWORD_SPRAY_THRESHOLD,
+        window_seconds=PASSWORD_SPRAY_WINDOW_SECONDS
+    )
+
+    # Combine all security alerts
+    alerts = brute_force_alerts + password_spraying_alerts
 
     report = generate_report(
         events,
@@ -46,6 +66,7 @@ def main():
     print(report)
 
     try:
+        REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
         REPORT_FILE.write_text(report + "\n", encoding="utf-8")
 
     except OSError as error:

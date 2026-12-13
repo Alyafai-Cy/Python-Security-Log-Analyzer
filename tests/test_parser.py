@@ -1,4 +1,5 @@
 
+
 import unittest
 from datetime import datetime
 
@@ -14,11 +15,32 @@ class TestLogParser(unittest.TestCase):
 
         self.assertIsNotNone(result)
         self.assertEqual(result["ip_address"], "192.168.1.10")
+        self.assertEqual(result["username"], "UNKNOWN")
         self.assertEqual(result["status"], "FAILED")
         self.assertEqual(
             result["timestamp"],
             datetime(2026, 12, 11, 10, 0, 1)
         )
+
+    def test_valid_version_4_log_line(self):
+        line = "2026-12-11 10:00:01,192.168.1.10,admin,FAILED"
+
+        result = parse_log_line(line)
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["username"], "admin")
+        self.assertEqual(result["ip_address"], "192.168.1.10")
+        self.assertEqual(result["status"], "FAILED")
+
+    def test_invalid_username_empty(self):
+        line = "2026-12-11 10:00:01,192.168.1.10,,FAILED"
+
+        self.assertIsNone(parse_log_line(line))
+
+    def test_invalid_username_special_characters(self):
+        line = "2026-12-11 10:00:01,192.168.1.10,admin@123,FAILED"
+
+        self.assertIsNone(parse_log_line(line))
 
     def test_invalid_ip(self):
         line = "2026-12-11 10:00:01,999.999.1.1,FAILED"
@@ -69,6 +91,7 @@ class TestLogParser(unittest.TestCase):
 
         finally:
             os.remove(temp_filename)
+
 
 if __name__ == "__main__":
     unittest.main()
