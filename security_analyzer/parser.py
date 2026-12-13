@@ -1,7 +1,12 @@
 
+
 from datetime import datetime
 
-from .validators import is_valid_ip, is_valid_status
+from .validators import (
+    is_valid_ip,
+    is_valid_status,
+    is_valid_username
+)
 
 
 TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -9,14 +14,27 @@ TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 def parse_log_line(line):
     """
-    Parse and validate a single security log line.
+    Parse and validate a security log line.
+
+    Supports:
+    Version 3: timestamp,ip_address,status
+    Version 4: timestamp,ip_address,username,status
     """
     parts = line.strip().split(",")
 
-    if len(parts) != 3:
-        return None
+    if len(parts) == 3:
+        timestamp_text, ip_address, status = parts
+        username = "UNKNOWN"
 
-    timestamp_text, ip_address, status = parts
+    elif len(parts) == 4:
+        timestamp_text, ip_address, username, status = parts
+        username = username.strip()
+
+        if not is_valid_username(username):
+            return None
+
+    else:
+        return None
 
     try:
         timestamp = datetime.strptime(
@@ -38,6 +56,7 @@ def parse_log_line(line):
     return {
         "timestamp": timestamp,
         "ip_address": ip_address,
+        "username": username,
         "status": status
     }
 
@@ -52,7 +71,6 @@ def parse_log_file(filename):
     with open(filename, "r", encoding="utf-8") as file:
         for line in file:
 
-            # Ignore empty lines
             if not line.strip():
                 continue
 

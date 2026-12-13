@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 
@@ -47,12 +48,21 @@ def generate_report(events, alerts, invalid_lines):
         report.append("No suspicious activity detected.")
 
     for alert in alerts:
-        report.append(
+
+        alert_line = (
             f"[{alert['alert_type']}] "
             f"IP: {alert['ip_address']} | "
             f"Failed attempts: {alert['failed_attempts']} | "
             f"Window: {alert['window_seconds']} seconds"
         )
+
+        if alert["alert_type"] == "PASSWORD_SPRAYING":
+            alert_line += (
+                f" | Targeted accounts: "
+                f"{alert['targeted_accounts']}"
+            )
+
+        report.append(alert_line)
 
     report.append("=" * 50)
 
